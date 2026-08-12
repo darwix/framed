@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createEvent } from '@/lib/events';
+import { getRouteClient } from '@/lib/supabase/route-client';
 
 export async function POST(req: NextRequest) {
+  const authRes = NextResponse.next();
+  const authClient = getRouteClient(req, authRes);
+  const {
+    data: { user },
+  } = await authClient.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+  }
+
   const body = await req.json();
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!name) {

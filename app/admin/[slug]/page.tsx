@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { getBrowserClient } from '@/lib/supabase/client';
 
@@ -14,7 +14,7 @@ type EventRow = {
 
 export default function AdminPage() {
   const { slug } = useParams<{ slug: string }>();
-  const token = useSearchParams().get('token') ?? '';
+  const router = useRouter();
   const [event, setEvent] = useState<EventRow | null>(null);
   const [closing, setClosing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -48,10 +48,7 @@ export default function AdminPage() {
   async function handleClose() {
     setClosing(true);
     setErrorMessage('');
-    const res = await fetch(
-      `/api/events/${slug}/close?token=${encodeURIComponent(token)}`,
-      { method: 'POST' },
-    );
+    const res = await fetch(`/api/events/${slug}/close`, { method: 'POST' });
     if (!res.ok) {
       const body = await res.json();
       setErrorMessage(body.error ?? 'Failed to close event');
@@ -60,6 +57,11 @@ export default function AdminPage() {
     }
     await loadEvent();
     setClosing(false);
+  }
+
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    router.push('/login');
   }
 
   if (!event) {
@@ -72,6 +74,9 @@ export default function AdminPage() {
 
   return (
     <main className="admin-page">
+      <button type="button" onClick={handleSignOut}>
+        Sign out
+      </button>
       <h1>{event.name}</h1>
       <p>Status: {event.status}</p>
       <p>Photos uploaded: {event.photo_count}</p>

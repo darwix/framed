@@ -21,6 +21,10 @@ export default function Home() {
       body: JSON.stringify({ name }),
     });
 
+    if (res.status === 401) {
+      router.push(`/login?redirectTo=${encodeURIComponent('/')}`);
+      return;
+    }
     if (!res.ok) {
       const body = await res.json();
       setErrorMessage(body.error ?? 'Failed to create event');
@@ -28,8 +32,8 @@ export default function Home() {
       return;
     }
 
-    const { slug, adminToken } = await res.json();
-    router.push(`/admin/${slug}?token=${adminToken}`);
+    const { slug } = await res.json();
+    router.push(`/admin/${slug}`);
   }
 
   return (

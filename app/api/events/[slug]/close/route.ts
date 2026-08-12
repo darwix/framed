@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/lib/supabase/server';
+import { getRouteClient } from '@/lib/supabase/route-client';
 import { generateCollage } from '@/lib/collage';
 
 export async function POST(
@@ -7,20 +8,26 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  const token = req.nextUrl.searchParams.get('token');
+
+  const authRes = NextResponse.next();
+  const authClient = getRouteClient(req, authRes);
+  const {
+    data: { user },
+  } = await authClient.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+  }
+
   const supabase = getServerClient();
 
   const { data: event, error: eventError } = await supabase
     .from('events')
-    .select('id, admin_token, collage_url')
+    .select('id, collage_url')
     .eq('slug', slug)
     .single();
 
   if (eventError || !event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
-  }
-  if (token !== event.admin_token) {
-    return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
   }
   if (event.collage_url) {
     return NextResponse.json(
@@ -38,17 +45,25 @@ export async function POST(
     return NextResponse.json({ error: photosError.message }, { status: 500 });
   }
 
-  const imageBuffers = await Promise.all(
-    (photos ?? []).map(async (photo) => {
-      const { data, error } = await supabase.storage
-        .from('photos')
-        .download(photo.storage_path);
-      if (error || !data) {
-        throw new Error(`Failed to download ${photo.storage_path}`);
-      }
-      return Buffer.from(await data.arrayBuffer());
-    }),
-  );
+  let imageBuffers: Buffer[];
+  try {
+    imageBuffers = await Promise.all(
+      (photos ?? []).map(async (photo) => {
+        const { data, error } = await supabase.storage
+          .from('photos')
+          .download(photo.storage_path);
+        if (error || !data) {
+          throw new Error(`Failed to download ${photo.storage_path}`);
+        }
+        return Buffer.from(await data.arrayBuffer());
+      }),
+    );
+  } catch (error) {
+    return NextResponse.json(
+      { error: (error as Error).message },
+      { status: 500 },
+    );
+  }
 
   const collageBuffer = await generateCollage(imageBuffers);
   const collagePath = `collages/${event.id}.jpg`;
