@@ -198,7 +198,7 @@ export default function AdminPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.6rem',
-                width: '200px',
+                width: '260px',
               }}
             >
               <button
@@ -228,7 +228,7 @@ export default function AdminPage() {
             className="flash"
             onClick={handleClose}
             disabled={closing}
-            style={{ width: '200px', justifyContent: 'center' }}
+            style={{ width: '260px', justifyContent: 'center' }}
           >
             <span className="flash-dot" />
             {closing ? 'Closing…' : 'Close & generate collage'}
