@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { getBrowserClient } from '@/lib/supabase/client';
@@ -42,7 +43,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!qrCanvasRef.current || !event || event.collage_url) return;
-    const uploadUrl = `${window.location.origin}/${slug}`;
+    const uploadUrl = `${window.location.origin}/upload/${slug}`;
     void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, {
       width: 220,
       color: { dark: '#100e12', light: '#00000000' },
@@ -64,7 +65,7 @@ export default function AdminPage() {
   }
 
   async function handleCopyLink() {
-    const uploadUrl = `${window.location.origin}/${slug}`;
+    const uploadUrl = `${window.location.origin}/upload/${slug}`;
     await navigator.clipboard.writeText(uploadUrl);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
@@ -192,9 +193,35 @@ export default function AdminPage() {
               />
               <p className="strip-caption">guests scan to upload</p>
             </div>
-            <button type="button" className="ghost" onClick={handleCopyLink}>
-              {linkCopied ? 'Copied!' : 'Copy link'}
-            </button>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.6rem',
+                width: '200px',
+              }}
+            >
+              <button
+                type="button"
+                className="ghost"
+                onClick={handleCopyLink}
+                style={{ width: '100%' }}
+              >
+                {linkCopied ? 'Copied!' : 'Copy link'}
+              </button>
+              <Link
+                href={`/${slug}`}
+                className="ghost"
+                target="_blank"
+                style={{
+                  display: 'inline-flex',
+                  width: '100%',
+                  justifyContent: 'center',
+                }}
+              >
+                Open the wall
+              </Link>
+            </div>
           </div>
           <button
             type="button"

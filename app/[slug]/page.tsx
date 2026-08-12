@@ -1,135 +1,105 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { getBrowserClient } from '@/lib/supabase/client';
 
-export default function UploadPage() {
+type Photo = { id: string; storage_path: string };
+
+export default function DisplayPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [status, setStatus] = useState<
-    'idle' | 'uploading' | 'done' | 'closed' | 'error'
-  >('idle');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [eventName, setEventName] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [collageUrl, setCollageUrl] = useState<string | null>(null);
+  const supabase = getBrowserClient();
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  useEffect(() => {
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
-    setStatus('uploading');
-    const formData = new FormData();
-    formData.append('file', file);
+    async function init() {
+      const { data: event } = await supabase
+        .from('events')
+        .select('id, name, collage_url')
+        .eq('slug', slug)
+        .single();
+      if (!event) return;
+      setEventName(event.name);
+      setCollageUrl(event.collage_url);
 
-    const res = await fetch(`/api/events/${slug}/photos`, {
-      method: 'POST',
-      body: formData,
-    });
+      const { data: existingPhotos } = await supabase
+        .from('photos')
+        .select('id, storage_path')
+        .eq('event_id', event.id)
+        .order('uploaded_at', { ascending: false });
+      setPhotos(existingPhotos ?? []);
 
-    if (res.status === 403) {
-      setStatus('closed');
-      return;
+      channel = supabase
+        .channel(`photos-${event.id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'photos',
+            filter: `event_id=eq.${event.id}`,
+          },
+          (payload) => {
+            setPhotos((prev) => [payload.new as Photo, ...prev]);
+          },
+        )
+        .subscribe();
     }
-    if (!res.ok) {
-      const body = await res.json();
-      setErrorMessage(body.error ?? 'Upload failed');
-      setStatus('error');
-      return;
-    }
-    setStatus('done');
-    e.target.value = '';
-  }
 
-  if (status === 'closed') {
+    init();
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [slug]);
+
+  const bucketUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL + '/storage/v1/object/public/photos/';
+
+  if (collageUrl) {
     return (
       <main
         style={{
           flex: 1,
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           padding: '3rem 1.5rem',
-          textAlign: 'center',
+          gap: '2rem',
         }}
       >
-        <h1 style={{ fontSize: '1.75rem' }}>This event has ended</h1>
+        <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)' }}>{eventName}</h1>
+        <img
+          src={collageUrl}
+          alt="Event collage"
+          style={{
+            maxWidth: 'min(720px, 100%)',
+            width: '100%',
+            borderRadius: '3px',
+          }}
+        />
       </main>
     );
   }
 
   return (
-    <main
-      style={{
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '3rem 1.5rem',
-      }}
-    >
-      <div
-        className="strip"
+    <main style={{ padding: '2rem' }}>
+      <h1
         style={{
-          width: 'min(320px, 100%)',
-          padding: '2rem 1.5rem',
-          textAlign: 'center',
+          fontSize: 'clamp(1.75rem, 4vw, 2.75rem)',
+          marginBottom: '1.5rem',
         }}
       >
-        <h1 style={{ fontSize: '1.5rem', color: 'var(--ink-on-paper)' }}>
-          Share a photo
-        </h1>
-        <p
-          style={{
-            fontSize: '0.85rem',
-            color: 'var(--ink-on-paper-muted)',
-            marginTop: '0.4rem',
-            marginBottom: '1.75rem',
-          }}
-        >
-          It&rsquo;ll be on the wall in seconds.
-        </p>
-
-        <label
-          className="flash"
-          style={{
-            display: 'inline-flex',
-            width: '100%',
-            justifyContent: 'center',
-            cursor: status === 'uploading' ? 'not-allowed' : 'pointer',
-            opacity: status === 'uploading' ? 0.6 : 1,
-          }}
-        >
-          <span className="flash-dot" />
-          {status === 'uploading' ? 'Uploading…' : 'Take or choose a photo'}
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileChange}
-            disabled={status === 'uploading'}
-            style={{
-              position: 'absolute',
-              width: 1,
-              height: 1,
-              opacity: 0,
-              overflow: 'hidden',
-            }}
-          />
-        </label>
-
-        {status === 'done' && (
-          <p
-            style={{
-              marginTop: '1.25rem',
-              fontSize: '0.85rem',
-              color: 'var(--ink-on-paper-muted)',
-            }}
-          >
-            Photo added! Take another whenever you like.
-          </p>
-        )}
-        {status === 'error' && (
-          <p className="error" style={{ marginTop: '1.25rem' }}>
-            {errorMessage}
-          </p>
-        )}
+        {eventName}
+      </h1>
+      <div className="photo-grid">
+        {photos.map((photo) => (
+          <img key={photo.id} src={bucketUrl + photo.storage_path} alt="" />
+        ))}
       </div>
     </main>
   );

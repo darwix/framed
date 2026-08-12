@@ -82,7 +82,11 @@ main {
   object-fit: cover;
 }
 
-button {
+button,
+a.flash,
+a.ghost,
+label.flash,
+label.ghost {
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
@@ -97,7 +101,11 @@ button {
   transition: box-shadow 0.15s ease;
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+a.flash:hover,
+a.ghost:hover,
+label.flash:hover,
+label.ghost:hover {
   box-shadow: 0 0 0 4px var(--flash-ring);
 }
 
@@ -106,14 +114,14 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button.flash {
+.flash {
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
   padding: 0.4rem 1.5rem 0.4rem 0.4rem;
 }
 
-button.flash .flash-dot {
+.flash .flash-dot {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 999px;
@@ -123,13 +131,13 @@ button.flash .flash-dot {
   flex-shrink: 0;
 }
 
-button.ghost {
+.ghost {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--ink-muted);
 }
 
-button.ghost:hover:not(:disabled) {
+.ghost:hover:not(:disabled) {
   box-shadow: none;
   border-color: var(--flash);
   color: var(--flash);
