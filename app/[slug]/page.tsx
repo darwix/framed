@@ -34,7 +34,7 @@ export default function DisplayPage() {
       setPhotos(existingPhotos ?? []);
 
       channel = supabase
-        .channel(`photos-${event.id}`)
+        .channel(`photos-${event.id}-${Math.random().toString(36).slice(2)}`)
         .on(
           'postgres_changes',
           {

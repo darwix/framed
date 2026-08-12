@@ -1,15 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
+import { getBrowserClient } from '@/lib/supabase/client';
 
 export default function UploadPage() {
   const { slug } = useParams<{ slug: string }>();
   const [status, setStatus] = useState<
-    'idle' | 'uploading' | 'done' | 'closed' | 'error'
-  >('idle');
+    | 'checking'
+    | 'idle'
+    | 'uploading'
+    | 'done'
+    | 'closed'
+    | 'error'
+    | 'not-found'
+  >('checking');
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    async function checkEvent() {
+      const supabase = getBrowserClient();
+      const { data } = await supabase
+        .from('events')
+        .select('slug')
+        .eq('slug', slug)
+        .single();
+      setStatus(data ? 'idle' : 'not-found');
+    }
+    void checkEvent();
+  }, [slug]);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -36,6 +56,14 @@ export default function UploadPage() {
     }
     setStatus('done');
     e.target.value = '';
+  }
+
+  if (status === 'not-found') {
+    notFound();
+  }
+
+  if (status === 'checking') {
+    return null;
   }
 
   if (status === 'closed') {

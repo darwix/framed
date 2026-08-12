@@ -228,9 +228,10 @@ export default function AdminPage() {
             className="flash"
             onClick={handleClose}
             disabled={closing}
+            style={{ width: '200px', justifyContent: 'center' }}
           >
             <span className="flash-dot" />
-            {closing ? 'Closing event…' : 'Close event & generate collage'}
+            {closing ? 'Closing…' : 'Close & generate collage'}
           </button>
         </div>
       )}
