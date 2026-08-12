@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { getBrowserClient } from '@/lib/supabase/client';
@@ -25,7 +25,6 @@ export default function DisplayPage() {
   const [previewPhoto, setPreviewPhoto] = useState<Photo | null>(null);
   const [loading, setLoading] = useState(true);
   const [collageRatio, setCollageRatio] = useState(1);
-  const hasLoadedInitial = useRef(false);
   const supabase = getBrowserClient();
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export default function DisplayPage() {
         .eq('event_id', event.id)
         .order('uploaded_at', { ascending: false });
       setPhotos(existingPhotos ?? []);
-      hasLoadedInitial.current = true;
       setLoading(false);
 
       channel = supabase
