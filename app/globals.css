@@ -153,6 +153,16 @@ input[type='password']::placeholder {
   color: var(--ink-muted);
 }
 
+input.on-paper {
+  background: var(--paper-dim);
+  color: var(--ink-on-paper);
+  border-color: var(--ink-on-paper-muted);
+}
+
+input.on-paper::placeholder {
+  color: var(--ink-on-paper-muted);
+}
+
 .error {
   color: var(--flash);
   font-size: 0.9rem;

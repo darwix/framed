@@ -103,10 +103,7 @@ function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             disabled={submitting}
             required
-            style={{
-              background: 'var(--paper-dim)',
-              color: 'var(--ink-on-paper)',
-            }}
+            className="on-paper"
           />
           <input
             type="password"
@@ -116,10 +113,7 @@ function LoginForm() {
             disabled={submitting}
             required
             minLength={6}
-            style={{
-              background: 'var(--paper-dim)',
-              color: 'var(--ink-on-paper)',
-            }}
+            className="on-paper"
           />
           <button type="submit" className="flash" disabled={submitting}>
             <span className="flash-dot" />

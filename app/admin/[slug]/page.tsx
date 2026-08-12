@@ -40,10 +40,10 @@ export default function AdminPage() {
   const qrCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!qrCanvasRef.current) return;
+    if (!qrCanvasRef.current || !event || event.collage_url) return;
     const uploadUrl = `${window.location.origin}/upload/${slug}`;
     void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, { width: 200 });
-  }, [slug]);
+  }, [slug, event]);
 
   async function handleClose() {
     setClosing(true);

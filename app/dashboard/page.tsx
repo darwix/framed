@@ -93,21 +93,7 @@ export default function DashboardPage() {
         }}
       >
         <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)' }}>Your events</h1>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            padding: 0,
-            fontFamily: 'var(--font-body)',
-            fontWeight: 400,
-            textTransform: 'none',
-            fontSize: '0.85rem',
-            color: 'var(--ink-muted)',
-            cursor: 'pointer',
-          }}
-        >
+        <button type="button" onClick={handleSignOut}>
           Sign out
         </button>
       </div>
@@ -142,6 +128,7 @@ export default function DashboardPage() {
             onChange={(e) => setName(e.target.value)}
             disabled={creating}
             autoFocus
+            className="on-paper"
             style={{ flex: '1 1 200px' }}
           />
           <button
@@ -154,9 +141,13 @@ export default function DashboardPage() {
           </button>
           <button
             type="button"
-            className="ghost"
             onClick={() => setShowForm(false)}
             disabled={creating}
+            style={{
+              background: 'transparent',
+              color: 'var(--ink-on-paper-muted)',
+              border: '1px solid var(--ink-on-paper-muted)',
+            }}
           >
             Cancel
           </button>
