@@ -42,7 +42,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!qrCanvasRef.current || !event || event.collage_url) return;
     const uploadUrl = `${window.location.origin}/upload/${slug}`;
-    void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, { width: 200 });
+    void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, { width: 220 });
   }, [slug, event]);
 
   async function handleClose() {
@@ -66,40 +66,121 @@ export default function AdminPage() {
 
   if (!event) {
     return (
-      <main className="admin-page">
-        <p>Loading…</p>
+      <main
+        style={{ maxWidth: '720px', margin: '0 auto', padding: '4rem 1.5rem' }}
+      >
+        <p style={{ color: 'var(--ink-muted)' }}>Loading…</p>
       </main>
     );
   }
 
   return (
-    <main className="admin-page">
-      <button type="button" onClick={handleSignOut}>
-        Sign out
-      </button>
-      <h1>{event.name}</h1>
-      <p>Status: {event.status}</p>
-      <p>Photos uploaded: {event.photo_count}</p>
-      {errorMessage && <p className="error">{errorMessage}</p>}
+    <main
+      style={{
+        maxWidth: '720px',
+        margin: '0 auto',
+        padding: '4rem 1.5rem 5rem',
+        width: '100%',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          paddingBottom: '1.5rem',
+          marginBottom: '2.5rem',
+          borderBottom: '1px solid var(--stage-alt)',
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)' }}>
+            {event.name}
+          </h1>
+          <p
+            style={{
+              fontSize: '0.85rem',
+              color: 'var(--ink-muted)',
+              marginTop: '0.4rem',
+            }}
+          >
+            {event.photo_count} photos ·{' '}
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                fontSize: '0.75rem',
+                color:
+                  event.status === 'open' ? 'var(--flash)' : 'var(--ink-muted)',
+              }}
+            >
+              {event.status}
+            </span>
+          </p>
+        </div>
+        <button type="button" onClick={handleSignOut}>
+          Sign out
+        </button>
+      </div>
+
+      {errorMessage && (
+        <p className="error" style={{ marginBottom: '1.5rem' }}>
+          {errorMessage}
+        </p>
+      )}
+
       {event.collage_url ? (
-        <>
+        <div className="strip" style={{ maxWidth: '420px', padding: '1rem' }}>
           <img
             src={event.collage_url}
             alt="Event collage"
-            style={{ maxWidth: 400 }}
+            style={{ width: '100%', display: 'block', borderRadius: '1px' }}
           />
-          <a href={event.collage_url} download>
+          <p className="strip-caption" style={{ marginBottom: '1rem' }}>
+            the room, developed
+          </p>
+          <a
+            href={event.collage_url}
+            download
+            className="flash"
+            style={{
+              display: 'inline-flex',
+              width: '100%',
+              justifyContent: 'center',
+            }}
+          >
+            <span className="flash-dot" />
             Download collage
           </a>
-        </>
+        </div>
       ) : (
-        <>
-          <canvas ref={qrCanvasRef} />
-          <p>Guests scan this to upload photos.</p>
-          <button onClick={handleClose} disabled={closing}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '2rem',
+          }}
+        >
+          <div className="strip" style={{ width: 'min(260px, 100%)' }}>
+            <canvas
+              ref={qrCanvasRef}
+              style={{ display: 'block', width: '100%', height: 'auto' }}
+            />
+            <p className="strip-caption">guests scan to upload</p>
+          </div>
+          <button
+            type="button"
+            className="flash"
+            onClick={handleClose}
+            disabled={closing}
+          >
+            <span className="flash-dot" />
             {closing ? 'Closing event…' : 'Close event & generate collage'}
           </button>
-        </>
+        </div>
       )}
     </main>
   );
