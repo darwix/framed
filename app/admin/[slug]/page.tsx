@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { getBrowserClient } from '@/lib/supabase/client';
 
@@ -11,21 +12,24 @@ type EventRow = {
   status: string;
   photo_count: number;
   collage_url: string | null;
+  owner_id: string | null;
 };
 
 export default function AdminPage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const [event, setEvent] = useState<EventRow | null>(null);
+  const [forbidden, setForbidden] = useState(false);
   const [closing, setClosing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [collageRatio, setCollageRatio] = useState(1);
   const [linkCopied, setLinkCopied] = useState(false);
   const supabase = getBrowserClient();
 
   async function loadEvent() {
     const { data } = await supabase
       .from('events')
-      .select('name, status, photo_count, collage_url')
+      .select('name, status, photo_count, collage_url, owner_id')
       .eq('slug', slug)
       .single();
     setEvent(data);
@@ -33,7 +37,23 @@ export default function AdminPage() {
 
   useEffect(() => {
     async function init() {
-      await loadEvent();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const { data } = await supabase
+        .from('events')
+        .select('name, status, photo_count, collage_url, owner_id')
+        .eq('slug', slug)
+        .single();
+      if (!data) {
+        setForbidden(true);
+        return;
+      }
+      if (data.owner_id && user && data.owner_id !== user.id) {
+        setForbidden(true);
+        return;
+      }
+      setEvent(data);
     }
     void init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,6 +95,10 @@ export default function AdminPage() {
   async function handleSignOut() {
     await supabase.auth.signOut();
     router.push('/login');
+  }
+
+  if (forbidden) {
+    notFound();
   }
 
   if (!event) {
@@ -146,11 +170,25 @@ export default function AdminPage() {
 
       {event.collage_url ? (
         <div className="strip" style={{ maxWidth: '420px', padding: '1rem' }}>
-          <img
-            src={event.collage_url}
-            alt="Event collage"
-            style={{ width: '100%', display: 'block', borderRadius: '1px' }}
-          />
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              aspectRatio: collageRatio,
+            }}
+          >
+            <Image
+              src={event.collage_url}
+              alt="Event collage"
+              fill
+              sizes="(max-width: 420px) 100vw, 420px"
+              style={{ objectFit: 'contain', borderRadius: '1px' }}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                setCollageRatio(img.naturalWidth / img.naturalHeight);
+              }}
+            />
+          </div>
           <p className="strip-caption" style={{ marginBottom: '1rem' }}>
             the room, developed
           </p>

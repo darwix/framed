@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { getBrowserClient } from '@/lib/supabase/client';
 
@@ -22,6 +23,8 @@ export default function DisplayPage() {
   const [collageUrl, setCollageUrl] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<Photo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [collageRatio, setCollageRatio] = useState(1);
   const hasLoadedInitial = useRef(false);
   const supabase = getBrowserClient();
 
@@ -45,6 +48,7 @@ export default function DisplayPage() {
         .order('uploaded_at', { ascending: false });
       setPhotos(existingPhotos ?? []);
       hasLoadedInitial.current = true;
+      setLoading(false);
 
       channel = supabase
         .channel(`photos-${event.id}-${Math.random().toString(36).slice(2)}`)
@@ -87,6 +91,21 @@ export default function DisplayPage() {
   const bucketUrl =
     process.env.NEXT_PUBLIC_SUPABASE_URL + '/storage/v1/object/public/photos/';
 
+  if (loading) {
+    return (
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <p style={{ color: 'var(--ink-muted)' }}>Loading…</p>
+      </main>
+    );
+  }
+
   if (collageUrl) {
     return (
       <main
@@ -101,15 +120,26 @@ export default function DisplayPage() {
         }}
       >
         <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)' }}>{eventName}</h1>
-        <img
-          src={collageUrl}
-          alt="Event collage"
+        <div
           style={{
-            maxWidth: 'min(720px, 100%)',
+            position: 'relative',
             width: '100%',
-            borderRadius: '3px',
+            maxWidth: '720px',
+            aspectRatio: collageRatio,
           }}
-        />
+        >
+          <Image
+            src={collageUrl}
+            alt="Event collage"
+            fill
+            sizes="(max-width: 720px) 100vw, 720px"
+            style={{ objectFit: 'contain', borderRadius: '3px' }}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              setCollageRatio(img.naturalWidth / img.naturalHeight);
+            }}
+          />
+        </div>
       </main>
     );
   }
@@ -151,7 +181,16 @@ export default function DisplayPage() {
               style={style}
               onClick={() => setPreviewPhoto(photo)}
             >
-              <img src={bucketUrl + photo.storage_path} alt="" />
+              <div className="wall-photo-frame">
+                <Image
+                  src={bucketUrl + photo.storage_path}
+                  alt=""
+                  fill
+                  sizes="200px"
+                  className="wall-photo-img"
+                  style={{ objectFit: 'cover' }}
+                />
+              </div>
             </button>
           );
         })}
@@ -178,16 +217,23 @@ export default function DisplayPage() {
             cursor: 'pointer',
           }}
         >
-          <img
-            src={bucketUrl + previewPhoto.storage_path}
-            alt=""
+          <div
             style={{
-              maxWidth: 'min(90vw, 800px)',
-              maxHeight: '85vh',
+              position: 'relative',
+              width: 'min(90vw, 800px)',
+              height: '85vh',
               borderRadius: '3px',
               boxShadow: '0 30px 80px -10px rgba(0, 0, 0, 0.8)',
             }}
-          />
+          >
+            <Image
+              src={bucketUrl + previewPhoto.storage_path}
+              alt=""
+              fill
+              sizes="800px"
+              style={{ objectFit: 'contain', borderRadius: '3px' }}
+            />
+          </div>
         </div>
       )}
     </main>
