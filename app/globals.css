@@ -154,6 +154,21 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  box-shadow: none;
+}
+
 .flash {
   display: inline-flex;
   align-items: center;

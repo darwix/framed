@@ -42,7 +42,8 @@ export default function AdminPage() {
   const qrCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!qrCanvasRef.current || !event || event.collage_url) return;
+    if (!qrCanvasRef.current || !event) return;
+    if (event.collage_url || event.status === 'closed') return;
     const uploadUrl = `${window.location.origin}/upload/${slug}`;
     void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, {
       width: 220,
@@ -166,6 +167,26 @@ export default function AdminPage() {
             <span className="flash-dot" />
             Download collage
           </a>
+        </div>
+      ) : event.status === 'closed' ? (
+        <div
+          className="strip"
+          style={{ maxWidth: '380px', padding: '1.5rem', textAlign: 'center' }}
+        >
+          <p style={{ color: 'var(--ink-on-paper)', marginBottom: '1.25rem' }}>
+            Photo cap reached — uploads are closed. Generate the collage to
+            finish up.
+          </p>
+          <button
+            type="button"
+            className="flash"
+            onClick={handleClose}
+            disabled={closing}
+            style={{ width: '100%', justifyContent: 'center' }}
+          >
+            <span className="flash-dot" />
+            {closing ? 'Generating…' : 'Generate collage'}
+          </button>
         </div>
       ) : (
         <div

@@ -57,7 +57,12 @@ export default function DisplayPage() {
             filter: `event_id=eq.${event.id}`,
           },
           (payload) => {
-            setPhotos((prev) => [payload.new as Photo, ...prev]);
+            const newPhoto = payload.new as Photo;
+            setPhotos((prev) =>
+              prev.some((p) => p.id === newPhoto.id)
+                ? prev
+                : [newPhoto, ...prev],
+            );
             setFlash(true);
             setTimeout(() => setFlash(false), 220);
           },

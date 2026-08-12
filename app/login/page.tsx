@@ -144,20 +144,14 @@ function LoginForm() {
 
         <button
           type="button"
+          className="link"
           onClick={() => setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}
           style={{
             marginTop: '1.25rem',
             width: '100%',
-            background: 'transparent',
             color: 'var(--ink-on-paper-muted)',
-            border: 'none',
-            padding: 0,
-            fontFamily: 'var(--font-body)',
-            fontWeight: 400,
-            textTransform: 'none',
             fontSize: '0.85rem',
             textAlign: 'center',
-            cursor: 'pointer',
           }}
         >
           {mode === 'sign-in'
