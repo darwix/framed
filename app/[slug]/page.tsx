@@ -21,6 +21,7 @@ export default function DisplayPage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [collageUrl, setCollageUrl] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState<Photo | null>(null);
   const hasLoadedInitial = useRef(false);
   const supabase = getBrowserClient();
 
@@ -69,6 +70,14 @@ export default function DisplayPage() {
       if (channel) supabase.removeChannel(channel);
     };
   }, [slug]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setPreviewPhoto(null);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const bucketUrl =
     process.env.NEXT_PUBLIC_SUPABASE_URL + '/storage/v1/object/public/photos/';
@@ -130,12 +139,52 @@ export default function DisplayPage() {
             '--rot': `${hashRotation(photo.id)}deg`,
           } as React.CSSProperties;
           return (
-            <div key={photo.id} className="wall-photo" style={style}>
+            <button
+              key={photo.id}
+              type="button"
+              className="wall-photo"
+              style={style}
+              onClick={() => setPreviewPhoto(photo)}
+            >
               <img src={bucketUrl + photo.storage_path} alt="" />
-            </div>
+            </button>
           );
         })}
       </div>
+
+      {previewPhoto && (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Close preview"
+          onClick={() => setPreviewPhoto(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') setPreviewPhoto(null);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(16, 14, 18, 0.92)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '2rem',
+            zIndex: 60,
+            cursor: 'pointer',
+          }}
+        >
+          <img
+            src={bucketUrl + previewPhoto.storage_path}
+            alt=""
+            style={{
+              maxWidth: 'min(90vw, 800px)',
+              maxHeight: '85vh',
+              borderRadius: '3px',
+              boxShadow: '0 30px 80px -10px rgba(0, 0, 0, 0.8)',
+            }}
+          />
+        </div>
+      )}
     </main>
   );
 }
