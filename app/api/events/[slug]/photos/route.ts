@@ -3,6 +3,10 @@ import { randomUUID } from 'crypto';
 import { getServerClient } from '@/lib/supabase/server';
 
 const PHOTO_CAP = Number(process.env.PHOTO_CAP ?? 100);
+const ALLOWED_MIME_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+};
 
 export async function POST(
   req: NextRequest,
@@ -30,7 +34,13 @@ export async function POST(
     return NextResponse.json({ error: 'Missing file' }, { status: 400 });
   }
 
-  const ext = file.name.split('.').pop() || 'jpg';
+  const ext = ALLOWED_MIME_TYPES[file.type];
+  if (!ext) {
+    return NextResponse.json(
+      { error: 'Only JPEG and PNG photos are allowed' },
+      { status: 400 },
+    );
+  }
   const storagePath = `${event.id}/${randomUUID()}.${ext}`;
 
   const { error: uploadError } = await supabase.storage

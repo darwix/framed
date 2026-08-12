@@ -154,9 +154,6 @@ export default function AdminPageClient({
               }}
             />
           </div>
-          <p className="strip-caption" style={{ marginBottom: '1rem' }}>
-            the room, developed
-          </p>
           <a
             href={event.collage_url}
             download
@@ -165,6 +162,7 @@ export default function AdminPageClient({
               display: 'inline-flex',
               width: '100%',
               justifyContent: 'center',
+              marginTop: '1rem',
             }}
           >
             <span className="flash-dot" />

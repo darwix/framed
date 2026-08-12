@@ -21,14 +21,13 @@ export default function UploadPage() {
   useEffect(() => {
     async function checkEvent() {
       const supabase = getBrowserClient();
-      const { data } = await supabase
-        .from('events')
-        .select('slug, status')
-        .eq('slug', slug)
-        .single();
-      if (!data) {
+      const { data } = await supabase.rpc('get_event_public', {
+        p_slug: slug,
+      });
+      const event = data?.[0];
+      if (!event) {
         setStatus('not-found');
-      } else if (data.status === 'closed') {
+      } else if (event.status === 'closed') {
         setStatus('closed');
       } else {
         setStatus('idle');
@@ -168,7 +167,7 @@ export default function UploadPage() {
           {status === 'uploading' ? 'Uploading…' : 'Take or choose a photo'}
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png"
             capture="environment"
             onChange={handleFileChange}
             disabled={status === 'uploading'}

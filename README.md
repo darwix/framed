@@ -3,6 +3,15 @@
 Guests scan a code and upload photos straight to a live screen at your event — no
 account, no app. When it's over, download one collage of everything the room shared.
 
+<p>
+  <img src="docs/home.png" width="49%" alt="Homepage" />
+  <img src="docs/event-invitation.png" width="49%" alt="Admin — QR and event controls" />
+</p>
+<p>
+  <img src="docs/photo-wall.png" width="49%" alt="The live wall" />
+  <img src="docs/finished.png" width="49%" alt="Admin — collage ready to download" />
+</p>
+
 ## Stack
 
 - Next.js (App Router, TypeScript)

@@ -33,7 +33,7 @@ export async function generateCollage(
       width: gridWidth,
       height: gridHeight,
       channels: 3,
-      background: '#000000',
+      background: FRAME_COLOR,
     },
   })
     .composite(tiles)

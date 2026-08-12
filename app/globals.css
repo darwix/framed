@@ -126,10 +126,8 @@ main {
 }
 
 button,
-a.flash,
-a.ghost,
-label.flash,
-label.ghost {
+.flash,
+.ghost {
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
@@ -145,10 +143,8 @@ label.ghost {
 }
 
 button:hover:not(:disabled),
-a.flash:hover,
-a.ghost:hover,
-label.flash:hover,
-label.ghost:hover {
+.flash:hover,
+.ghost:hover {
   box-shadow: 0 0 0 4px var(--flash-ring);
 }
 

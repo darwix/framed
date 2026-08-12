@@ -9,7 +9,3 @@ export function generateSlug(name: string): string {
   const suffix = randomBytes(4).toString('hex').slice(0, 6);
   return `${base}-${suffix}`;
 }
-
-export function generateAdminToken(): string {
-  return randomBytes(24).toString('base64url').slice(0, 32);
-}

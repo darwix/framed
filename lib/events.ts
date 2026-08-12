@@ -1,4 +1,4 @@
-import { generateSlug, generateAdminToken } from './slug';
+import { generateSlug } from './slug';
 import { getServerClient } from './supabase/server';
 
 export async function createEvent(
@@ -7,7 +7,6 @@ export async function createEvent(
   closesInHours?: number,
 ) {
   const slug = generateSlug(name);
-  const adminToken = generateAdminToken();
   const closesAt = closesInHours
     ? new Date(Date.now() + closesInHours * 3600_000).toISOString()
     : null;
@@ -16,12 +15,11 @@ export async function createEvent(
   const { error } = await supabase.from('events').insert({
     slug,
     name,
-    admin_token: adminToken,
     closes_at: closesAt,
     owner_id: ownerId,
   });
 
   if (error) throw new Error(error.message);
 
-  return { slug, adminToken };
+  return { slug };
 }

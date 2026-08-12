@@ -20,10 +20,10 @@ async function main() {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   console.log(`Event created: ${name}`);
-  console.log(`Upload:  ${siteUrl}/${slug}`);
-  console.log(`Display: ${siteUrl}/display/${slug}`);
+  console.log(`Upload:  ${siteUrl}/upload/${slug}`);
+  console.log(`Wall:    ${siteUrl}/${slug}`);
   console.log(
-    `Admin:   ${siteUrl}/admin/${slug} (sign in as the owning account, or any account since this event has no owner)`,
+    `Admin:   ${siteUrl}/admin/${slug} (sign in as any account — this event has no owner)`,
   );
 }
 

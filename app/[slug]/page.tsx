@@ -31,11 +31,10 @@ export default function DisplayPage() {
     let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function init() {
-      const { data: event } = await supabase
-        .from('events')
-        .select('id, name, collage_url')
-        .eq('slug', slug)
-        .single();
+      const { data } = await supabase.rpc('get_event_public', {
+        p_slug: slug,
+      });
+      const event = data?.[0];
       if (!event) return;
       setEventName(event.name);
       setCollageUrl(event.collage_url);
