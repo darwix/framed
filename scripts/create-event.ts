@@ -1,5 +1,4 @@
-import { generateSlug, generateAdminToken } from '../lib/slug';
-import { getServerClient } from '../lib/supabase/server';
+import { createEvent } from '../lib/events';
 
 async function main() {
   const name = process.argv[2];
@@ -11,22 +10,12 @@ async function main() {
   }
   const closesInHours = process.argv[3] ? Number(process.argv[3]) : undefined;
 
-  const slug = generateSlug(name);
-  const adminToken = generateAdminToken();
-  const closesAt = closesInHours
-    ? new Date(Date.now() + closesInHours * 3600_000).toISOString()
-    : null;
-
-  const supabase = getServerClient();
-  const { error } = await supabase.from('events').insert({
-    slug,
-    name,
-    admin_token: adminToken,
-    closes_at: closesAt,
-  });
-
-  if (error) {
-    console.error('Failed to create event:', error.message);
+  let slug: string;
+  let adminToken: string;
+  try {
+    ({ slug, adminToken } = await createEvent(name, closesInHours));
+  } catch (error) {
+    console.error('Failed to create event:', (error as Error).message);
     process.exit(1);
   }
 
