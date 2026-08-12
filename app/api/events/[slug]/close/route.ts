@@ -4,15 +4,16 @@ import { generateCollage } from '@/lib/collage';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { slug: string } },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
+  const { slug } = await params;
   const token = req.nextUrl.searchParams.get('token');
   const supabase = getServerClient();
 
   const { data: event, error: eventError } = await supabase
     .from('events')
     .select('id, admin_token, collage_url')
-    .eq('slug', params.slug)
+    .eq('slug', slug)
     .single();
 
   if (eventError || !event) {

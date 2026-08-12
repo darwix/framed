@@ -6,14 +6,15 @@ const PHOTO_CAP = Number(process.env.PHOTO_CAP ?? 100);
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { slug: string } },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
+  const { slug } = await params;
   const supabase = getServerClient();
 
   const { data: event, error: eventError } = await supabase
     .from('events')
     .select('id, status, photo_count')
-    .eq('slug', params.slug)
+    .eq('slug', slug)
     .single();
 
   if (eventError || !event) {

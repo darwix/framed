@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
+import QRCode from 'qrcode';
 import { getBrowserClient } from '@/lib/supabase/client';
 
 type EventRow = {
@@ -34,6 +35,14 @@ export default function AdminPage() {
     }
     void init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
+  const qrCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!qrCanvasRef.current) return;
+    const uploadUrl = `${window.location.origin}/upload/${slug}`;
+    void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, { width: 200 });
   }, [slug]);
 
   async function handleClose() {
@@ -79,9 +88,13 @@ export default function AdminPage() {
           </a>
         </>
       ) : (
-        <button onClick={handleClose} disabled={closing}>
-          {closing ? 'Closing event…' : 'Close event & generate collage'}
-        </button>
+        <>
+          <canvas ref={qrCanvasRef} />
+          <p>Guests scan this to upload photos.</p>
+          <button onClick={handleClose} disabled={closing}>
+            {closing ? 'Closing event…' : 'Close event & generate collage'}
+          </button>
+        </>
       )}
     </main>
   );
