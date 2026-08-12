@@ -22,12 +22,15 @@ export async function POST(
 
   const { data: event, error: eventError } = await supabase
     .from('events')
-    .select('id, collage_url')
+    .select('id, owner_id, collage_url')
     .eq('slug', slug)
     .single();
 
   if (eventError || !event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+  }
+  if (event.owner_id && event.owner_id !== user.id) {
+    return NextResponse.json({ error: 'Not your event' }, { status: 403 });
   }
   if (event.collage_url) {
     return NextResponse.json(

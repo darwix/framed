@@ -11,9 +11,8 @@ async function main() {
   const closesInHours = process.argv[3] ? Number(process.argv[3]) : undefined;
 
   let slug: string;
-  let adminToken: string;
   try {
-    ({ slug, adminToken } = await createEvent(name, closesInHours));
+    ({ slug } = await createEvent(name, null, closesInHours));
   } catch (error) {
     console.error('Failed to create event:', (error as Error).message);
     process.exit(1);
@@ -23,7 +22,9 @@ async function main() {
   console.log(`Event created: ${name}`);
   console.log(`Upload:  ${siteUrl}/upload/${slug}`);
   console.log(`Display: ${siteUrl}/display/${slug}`);
-  console.log(`Admin:   ${siteUrl}/admin/${slug}?token=${adminToken}`);
+  console.log(
+    `Admin:   ${siteUrl}/admin/${slug} (sign in as the owning account, or any account since this event has no owner)`,
+  );
 }
 
 main();

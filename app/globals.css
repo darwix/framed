@@ -1,13 +1,17 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --stage: #100e12;
+  --stage-alt: #1b1720;
+  --paper: #fbf8f2;
+  --paper-dim: #f4f1ea;
+  --ink: #f4f1ea;
+  --ink-muted: #c9c2d4;
+  --ink-on-paper: #100e12;
+  --ink-on-paper-muted: #6b6455;
+  --flash: #e0342f;
+  --flash-ring: rgba(224, 52, 47, 0.25);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-body: 'Work Sans', system-ui, sans-serif;
 }
 
 html {
@@ -24,9 +28,9 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--stage);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -42,14 +46,28 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+::selection {
+  background: var(--flash);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--flash);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 
 main {
   padding: 1.5rem;
+  flex: 1;
 }
 
 .photo-grid {
@@ -65,23 +83,94 @@ main {
 }
 
 button {
-  font-size: 1rem;
-  padding: 0.6rem 1.2rem;
-  border-radius: 4px;
-  border: 1px solid #2e4a78;
-  background: #1f2d4a;
-  color: #7aabf5;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  padding: 0.65rem 1.4rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--paper);
+  color: var(--ink-on-paper);
   cursor: pointer;
+  transition: box-shadow 0.15s ease;
 }
 
-input[type='text'] {
+button:hover:not(:disabled) {
+  box-shadow: 0 0 0 4px var(--flash-ring);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.flash {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.4rem 1.5rem 0.4rem 0.4rem;
+}
+
+button.flash .flash-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--flash);
+  box-shadow: 0 0 0 4px var(--flash-ring);
+  display: block;
+  flex-shrink: 0;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink-muted);
+}
+
+button.ghost:hover:not(:disabled) {
+  box-shadow: none;
+  border-color: var(--flash);
+  color: var(--flash);
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'] {
+  font-family: var(--font-body);
   font-size: 1rem;
-  padding: 0.6rem 0.8rem;
+  padding: 0.65rem 0.9rem;
   border-radius: 4px;
-  border: 1px solid #252830;
-  margin-right: 0.5rem;
+  border: 1px solid var(--ink-muted);
+  background: var(--stage-alt);
+  color: var(--ink);
+}
+
+input[type='text']::placeholder,
+input[type='email']::placeholder,
+input[type='password']::placeholder {
+  color: var(--ink-muted);
 }
 
 .error {
-  color: #f2495c;
+  color: var(--flash);
+  font-size: 0.9rem;
+}
+
+.strip {
+  background: var(--paper);
+  padding: 0.85rem 0.85rem 1.5rem;
+  border-radius: 3px;
+  box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.75);
+}
+
+.strip-caption {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-on-paper-muted);
+  text-align: center;
+  margin-top: 0.75rem;
+  text-transform: uppercase;
 }

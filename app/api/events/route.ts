@@ -21,7 +21,11 @@ export async function POST(req: NextRequest) {
     typeof body.closesInHours === 'number' ? body.closesInHours : undefined;
 
   try {
-    const { slug, adminToken } = await createEvent(name, closesInHours);
+    const { slug, adminToken } = await createEvent(
+      name,
+      user.id,
+      closesInHours,
+    );
     return NextResponse.json({ slug, adminToken }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
