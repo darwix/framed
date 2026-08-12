@@ -1,16 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getBrowserClient } from '@/lib/supabase/client';
 
 type Photo = { id: string; storage_path: string };
+
+function hashRotation(id: string): number {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash << 5) - hash + id.charCodeAt(i);
+    hash |= 0;
+  }
+  return ((hash % 900) / 100) * (hash % 2 === 0 ? 1 : -1);
+}
 
 export default function DisplayPage() {
   const { slug } = useParams<{ slug: string }>();
   const [eventName, setEventName] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [collageUrl, setCollageUrl] = useState<string | null>(null);
+  const [flash, setFlash] = useState(false);
+  const hasLoadedInitial = useRef(false);
   const supabase = getBrowserClient();
 
   useEffect(() => {
@@ -32,6 +43,7 @@ export default function DisplayPage() {
         .eq('event_id', event.id)
         .order('uploaded_at', { ascending: false });
       setPhotos(existingPhotos ?? []);
+      hasLoadedInitial.current = true;
 
       channel = supabase
         .channel(`photos-${event.id}-${Math.random().toString(36).slice(2)}`)
@@ -45,6 +57,8 @@ export default function DisplayPage() {
           },
           (payload) => {
             setPhotos((prev) => [payload.new as Photo, ...prev]);
+            setFlash(true);
+            setTimeout(() => setFlash(false), 220);
           },
         )
         .subscribe();
@@ -87,19 +101,40 @@ export default function DisplayPage() {
   }
 
   return (
-    <main style={{ padding: '2rem' }}>
+    <main style={{ padding: '2rem', position: 'relative' }}>
+      <div
+        aria-hidden
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: '#fff',
+          pointerEvents: 'none',
+          opacity: flash ? 0.85 : 0,
+          transition: flash
+            ? 'opacity 0.05s ease-out'
+            : 'opacity 0.35s ease-in',
+          zIndex: 50,
+        }}
+      />
       <h1
         style={{
           fontSize: 'clamp(1.75rem, 4vw, 2.75rem)',
-          marginBottom: '1.5rem',
+          marginBottom: '2rem',
         }}
       >
         {eventName}
       </h1>
-      <div className="photo-grid">
-        {photos.map((photo) => (
-          <img key={photo.id} src={bucketUrl + photo.storage_path} alt="" />
-        ))}
+      <div className="wall">
+        {photos.map((photo) => {
+          const style = {
+            '--rot': `${hashRotation(photo.id)}deg`,
+          } as React.CSSProperties;
+          return (
+            <div key={photo.id} className="wall-photo" style={style}>
+              <img src={bucketUrl + photo.storage_path} alt="" />
+            </div>
+          );
+        })}
       </div>
     </main>
   );

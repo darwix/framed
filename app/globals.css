@@ -70,16 +70,56 @@ main {
   flex: 1;
 }
 
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 4px;
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 1.25rem;
 }
 
-.photo-grid img {
+.wall-photo {
+  width: 200px;
+  padding: 0.6rem 0.6rem 1.1rem;
+  background: var(--paper);
+  border-radius: 2px;
+  box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--rot, 0deg));
+  animation: wall-drop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+}
+
+.wall-photo img {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
+  border-radius: 1px;
+  animation: wall-develop 1.6s ease-out both;
+}
+
+@keyframes wall-drop {
+  from {
+    opacity: 0;
+    transform: rotate(var(--rot, 0deg)) translateY(-32px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg)) translateY(0) scale(1);
+  }
+}
+
+@keyframes wall-develop {
+  0% {
+    filter: grayscale(1) contrast(1.15) brightness(0.55);
+  }
+  100% {
+    filter: grayscale(0) contrast(1) brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-photo,
+  .wall-photo img {
+    animation: none;
+  }
 }
 
 button,
