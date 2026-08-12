@@ -75,18 +75,39 @@ export default function DashboardPage() {
 
   return (
     <main
-      style={{ maxWidth: '720px', margin: '0 auto', padding: '3rem 1.5rem' }}
+      style={{
+        maxWidth: '720px',
+        margin: '0 auto',
+        padding: '4rem 1.5rem 5rem',
+        width: '100%',
+      }}
     >
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-start',
+          alignItems: 'baseline',
+          paddingBottom: '1.5rem',
           marginBottom: '2.5rem',
+          borderBottom: '1px solid var(--stage-alt)',
         }}
       >
-        <h1 style={{ fontSize: '2rem' }}>Your events</h1>
-        <button type="button" className="ghost" onClick={handleSignOut}>
+        <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)' }}>Your events</h1>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            fontFamily: 'var(--font-body)',
+            fontWeight: 400,
+            textTransform: 'none',
+            fontSize: '0.85rem',
+            color: 'var(--ink-muted)',
+            cursor: 'pointer',
+          }}
+        >
           Sign out
         </button>
       </div>
@@ -105,11 +126,13 @@ export default function DashboardPage() {
       {showForm && (
         <form
           onSubmit={handleCreate}
+          className="strip"
           style={{
             display: 'flex',
             gap: '0.75rem',
             flexWrap: 'wrap',
-            marginBottom: '2rem',
+            alignItems: 'center',
+            padding: '1.25rem',
           }}
         >
           <input
@@ -119,6 +142,7 @@ export default function DashboardPage() {
             onChange={(e) => setName(e.target.value)}
             disabled={creating}
             autoFocus
+            style={{ flex: '1 1 200px' }}
           />
           <button
             type="submit"
@@ -140,7 +164,7 @@ export default function DashboardPage() {
       )}
       {errorMessage && <p className="error">{errorMessage}</p>}
 
-      <div style={{ marginTop: '2.5rem' }}>
+      <div style={{ marginTop: '3rem' }}>
         {events === null && (
           <p style={{ color: 'var(--ink-muted)' }}>Loading…</p>
         )}
@@ -155,7 +179,7 @@ export default function DashboardPage() {
               listStyle: 'none',
               display: 'flex',
               flexDirection: 'column',
-              gap: '0.75rem',
+              gap: '0.85rem',
             }}
           >
             {events.map((event) => (
@@ -167,7 +191,7 @@ export default function DashboardPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '1rem 1.25rem',
+                    padding: '1.1rem 1.4rem',
                   }}
                 >
                   <div>
@@ -175,6 +199,9 @@ export default function DashboardPage() {
                       style={{
                         fontFamily: 'var(--font-display)',
                         fontWeight: 700,
+                        fontSize: '1.05rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '-0.005em',
                         color: 'var(--ink-on-paper)',
                       }}
                     >
@@ -184,7 +211,7 @@ export default function DashboardPage() {
                       style={{
                         fontSize: '0.8rem',
                         color: 'var(--ink-on-paper-muted)',
-                        marginTop: '0.2rem',
+                        marginTop: '0.3rem',
                       }}
                     >
                       {event.photo_count} photos
@@ -193,9 +220,20 @@ export default function DashboardPage() {
                   <span
                     style={{
                       fontFamily: 'var(--font-display)',
+                      fontWeight: 700,
                       fontSize: '0.7rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
+                      padding: '0.3rem 0.7rem',
+                      borderRadius: '999px',
+                      background:
+                        event.status === 'open'
+                          ? 'var(--flash-ring)'
+                          : 'transparent',
+                      border:
+                        event.status === 'open'
+                          ? 'none'
+                          : '1px solid var(--ink-on-paper-muted)',
                       color:
                         event.status === 'open'
                           ? 'var(--flash)'
