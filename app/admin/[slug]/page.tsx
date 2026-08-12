@@ -18,6 +18,7 @@ export default function AdminPage() {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [closing, setClosing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [linkCopied, setLinkCopied] = useState(false);
   const supabase = getBrowserClient();
 
   async function loadEvent() {
@@ -41,8 +42,11 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!qrCanvasRef.current || !event || event.collage_url) return;
-    const uploadUrl = `${window.location.origin}/upload/${slug}`;
-    void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, { width: 220 });
+    const uploadUrl = `${window.location.origin}/${slug}`;
+    void QRCode.toCanvas(qrCanvasRef.current, uploadUrl, {
+      width: 220,
+      color: { dark: '#100e12', light: '#00000000' },
+    });
   }, [slug, event]);
 
   async function handleClose() {
@@ -57,6 +61,13 @@ export default function AdminPage() {
     }
     await loadEvent();
     setClosing(false);
+  }
+
+  async function handleCopyLink() {
+    const uploadUrl = `${window.location.origin}/${slug}`;
+    await navigator.clipboard.writeText(uploadUrl);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   }
 
   async function handleSignOut() {
@@ -160,16 +171,30 @@ export default function AdminPage() {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'flex-start',
+            alignItems: 'center',
+            textAlign: 'center',
             gap: '2rem',
           }}
         >
-          <div className="strip" style={{ width: 'min(260px, 100%)' }}>
-            <canvas
-              ref={qrCanvasRef}
-              style={{ display: 'block', width: '100%', height: 'auto' }}
-            />
-            <p className="strip-caption">guests scan to upload</p>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1.25rem',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
+          >
+            <div className="strip" style={{ width: 'min(260px, 100%)' }}>
+              <canvas
+                ref={qrCanvasRef}
+                style={{ display: 'block', width: '100%', height: 'auto' }}
+              />
+              <p className="strip-caption">guests scan to upload</p>
+            </div>
+            <button type="button" className="ghost" onClick={handleCopyLink}>
+              {linkCopied ? 'Copied!' : 'Copy link'}
+            </button>
           </div>
           <button
             type="button"

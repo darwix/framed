@@ -47,6 +47,12 @@ export async function POST(
   if (photosError) {
     return NextResponse.json({ error: photosError.message }, { status: 500 });
   }
+  if (!photos || photos.length === 0) {
+    return NextResponse.json(
+      { error: 'Add at least one photo before closing the event' },
+      { status: 400 },
+    );
+  }
 
   let imageBuffers: Buffer[];
   try {
@@ -68,7 +74,15 @@ export async function POST(
     );
   }
 
-  const collageBuffer = await generateCollage(imageBuffers);
+  let collageBuffer: Buffer;
+  try {
+    collageBuffer = await generateCollage(imageBuffers);
+  } catch (error) {
+    return NextResponse.json(
+      { error: (error as Error).message },
+      { status: 500 },
+    );
+  }
   const collagePath = `collages/${event.id}.jpg`;
 
   const { error: uploadError } = await supabase.storage
