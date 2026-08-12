@@ -23,10 +23,16 @@ export default function UploadPage() {
       const supabase = getBrowserClient();
       const { data } = await supabase
         .from('events')
-        .select('slug')
+        .select('slug, status')
         .eq('slug', slug)
         .single();
-      setStatus(data ? 'idle' : 'not-found');
+      if (!data) {
+        setStatus('not-found');
+      } else if (data.status === 'closed') {
+        setStatus('closed');
+      } else {
+        setStatus('idle');
+      }
     }
     void checkEvent();
   }, [slug]);
@@ -75,10 +81,43 @@ export default function UploadPage() {
           alignItems: 'center',
           justifyContent: 'center',
           padding: '3rem 1.5rem',
-          textAlign: 'center',
         }}
       >
-        <h1 style={{ fontSize: '1.75rem' }}>This event has ended</h1>
+        <div
+          className="strip"
+          style={{
+            width: 'min(320px, 100%)',
+            padding: '2rem 1.5rem',
+            textAlign: 'center',
+          }}
+        >
+          <h1 style={{ fontSize: '1.5rem', color: 'var(--ink-on-paper)' }}>
+            This event has ended
+          </h1>
+          <p
+            style={{
+              fontSize: '0.85rem',
+              color: 'var(--ink-on-paper-muted)',
+              marginTop: '0.4rem',
+              marginBottom: '1.75rem',
+            }}
+          >
+            Uploads are closed, but the wall is still up.
+          </p>
+          <Link
+            href={`/${slug}`}
+            className="flash"
+            target="_blank"
+            style={{
+              display: 'inline-flex',
+              width: '100%',
+              justifyContent: 'center',
+            }}
+          >
+            <span className="flash-dot" />
+            Open the wall
+          </Link>
+        </div>
       </main>
     );
   }
